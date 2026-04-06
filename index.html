@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Idea Validation Report</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f8f9fa;
+      --text: #1a1a2e;
+      --text-secondary: #555;
+      --border: #e0e0e0;
+      --accent: #4361ee;
+      --accent-light: #eef0ff;
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --warning: #f59e0b;
+      --warning-bg: #fffbeb;
+      --danger: #ef4444;
+      --danger-bg: #fef2f2;
+      --card-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      --card-bg: #ffffff;
+      --tag-bg: #f0f0f0;
+      --flow-bg: #f4f6ff;
+      --table-header: #f1f3f9;
+      --table-stripe: #fafbfd;
+      --toggle-bg: #e0e0e0;
+      --toggle-knob: #ffffff;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f0f1a;
+      --bg-secondary: #1a1a2e;
+      --text: #e8e8f0;
+      --text-secondary: #a0a0b8;
+      --border: #2a2a40;
+      --accent: #6c83f7;
+      --accent-light: #1e2245;
+      --success: #34d399;
+      --success-bg: #0d2818;
+      --warning: #fbbf24;
+      --warning-bg: #2a2008;
+      --danger: #f87171;
+      --danger-bg: #2a0f0f;
+      --card-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      --card-bg: #16162a;
+      --tag-bg: #2a2a40;
+      --flow-bg: #1a1a30;
+      --table-header: #1e1e35;
+      --table-stripe: #14142a;
+      --toggle-bg: #3a3a55;
+      --toggle-knob: #e8e8f0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .controls {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      gap: 8px;
+      z-index: 100;
+    }
+
+    .ctrl-btn {
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card-bg);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .ctrl-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 60px 24px 80px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      color: var(--text-secondary);
+      font-size: 15px;
+    }
+
+    .section {
+      margin-bottom: 48px;
+    }
+
+    .section h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section h2 .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .section > p {
+      color: var(--text-secondary);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .card h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead th {
+      background: var(--table-header);
+      padding: 10px 12px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 13px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) { background: var(--table-stripe); }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .tag-win { background: var(--success-bg); color: var(--success); }
+    .tag-hold { background: var(--warning-bg); color: var(--warning); }
+    .tag-fail { background: var(--danger-bg); color: var(--danger); }
+
+    .flow-box {
+      background: var(--flow-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 13px;
+      line-height: 2;
+      overflow-x: auto;
+    }
+
+    .flow-box .arrow { color: var(--accent); font-weight: 700; }
+    .flow-box .label { color: var(--text-secondary); font-size: 12px; }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .metric-grid { grid-template-columns: 1fr; }
+      .controls { top: 8px; right: 8px; }
+      .ctrl-btn { padding: 5px 10px; font-size: 12px; }
+    }
+
+    .metric-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .metric-card .metric-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .metric-card .metric-subject {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .metric-card .metric-formula {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 12px;
+      background: var(--bg-secondary);
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin: 8px 0;
+      color: var(--text-secondary);
+    }
+
+    .metric-card .metric-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .benchmark-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 6px;
+      background: var(--bg-secondary);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.6s ease;
+    }
+
+    .bar-label { font-size: 12px; color: var(--text-secondary); min-width: 36px; text-align: right; }
+
+    .verdict-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .verdict-card {
+      flex: 1;
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .verdict-card.win { background: var(--success-bg); border-color: var(--success); }
+    .verdict-card.hold { background: var(--warning-bg); border-color: var(--warning); }
+    .verdict-card.fail { background: var(--danger-bg); border-color: var(--danger); }
+
+    .verdict-card .verdict-label { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+    .verdict-card .verdict-value { font-size: 22px; font-weight: 800; }
+    .verdict-card .verdict-name { font-size: 13px; margin-top: 4px; color: var(--text-secondary); }
+
+    .win .verdict-label { color: var(--success); }
+    .hold .verdict-label { color: var(--warning); }
+    .fail .verdict-label { color: var(--danger); }
+    .win .verdict-value { color: var(--success); }
+    .hold .verdict-value { color: var(--warning); }
+    .fail .verdict-value { color: var(--danger); }
+
+    .note {
+      font-size: 13px;
+      color: var(--text-secondary);
+      background: var(--bg-secondary);
+      border-left: 3px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .verdict-row { flex-direction: column; }
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="controls">
+  <button class="ctrl-btn" id="langBtn" onclick="toggleLang()">EN</button>
+  <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">Dark</button>
+</div>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1 data-ko="아이디어 검증 리포트" data-en="Idea Validation Report"></h1>
+    <p data-ko="Google Ads 기반 $300 린 검증 시나리오" data-en="$300 Lean Validation Scenario via Google Ads"></p>
+  </div>
+
+  <!-- SECTION 1: TEST SETUP -->
+  <div class="section">
+    <h2><span class="num">1</span> <span data-ko="테스트 설계" data-en="Test Setup"></span></h2>
+    <p data-ko="3개 아이디어를 동시에 검증하는 시나리오" data-en="Scenario to validate 3 ideas simultaneously"></p>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th data-ko="아이디어" data-en="Idea"></th>
+            <th data-ko="타겟" data-en="Target"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>A</strong></td>
+            <td data-ko="AI 앱 보안 스캐너 — 바이브 코딩 앱 배포 전 보안 체크" data-en="AI App Security Scanner — Pre-deploy security check for vibe-coded apps"></td>
+            <td data-ko="바이브 코더" data-en="Vibe Coders"></td>
+          </tr>
+          <tr>
+            <td><strong>B</strong></td>
+            <td data-ko="AI 프로덕트 스쿨 — 비개발자를 위한 단계별 앱 빌딩 코스" data-en="AI Product School — Step-by-step app building course for non-devs"></td>
+            <td data-ko="비개발자 창업자" data-en="Non-dev Founders"></td>
+          </tr>
+          <tr>
+            <td><strong>C</strong></td>
+            <td data-ko="스터디 오케스트레이터 — 아이 숙제·학습 AI 관리, 매일 부모 리포트" data-en="Study Orchestrator — AI homework/study tracker with daily parent reports"></td>
+            <td data-ko="학부모" data-en="Parents"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3 data-ko="테스트 조건" data-en="Test Conditions"></h3>
+      <table>
+        <tbody>
+          <tr><td style="width:140px;font-weight:600;" data-ko="총 예산" data-en="Total Budget"></td><td>$300 ($100 x 3)</td></tr>
+          <tr><td style="font-weight:600;" data-ko="기간" data-en="Duration"></td><td data-ko="7일" data-en="7 days"></td></tr>
+          <tr><td style="font-weight:600;" data-ko="플랫폼" data-en="Platform"></td><td>Google Ads (Search)</td></tr>
+          <tr><td style="font-weight:600;" data-ko="일 예산" data-en="Daily Budget"></td><td data-ko="각 $15/일" data-en="$15/day each"></td></tr>
+          <tr><td style="font-weight:600;">CTA</td><td data-ko="'Get Early Access' → 이메일 입력" data-en="'Get Early Access' → Email signup"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 2: KEY METRICS -->
+  <div class="section">
+    <h2><span class="num">2</span> <span data-ko="핵심 지표 해설" data-en="Key Metrics Explained"></span></h2>
+    <p data-ko="각 지표의 주어와 의미" data-en="What each metric measures and who/what it describes"></p>
+
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-name" data-ko="CTR (클릭률)" data-en="CTR (Click-Through Rate)"></div>
+        <div class="metric-subject" data-ko="주어: 광고" data-en="Subject: The Ad"></div>
+        <div class="metric-formula" data-ko="클릭수 ÷ 노출수 × 100" data-en="Clicks ÷ Impressions × 100"></div>
+        <div class="metric-desc" data-ko="광고가 얼마나 사람들의 관심을 끄는가" data-en="How well the ad captures attention"></div>
+        <div class="benchmark-bar">
+          <span class="bar-label">3-5%</span>
+          <div class="bar-track"><div class="bar-fill" style="width:40%;background:var(--accent);"></div></div>
+          <span class="bar-label" data-ko="양호" data-en="Good"></span>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-name" data-ko="전환율 (Conversion Rate)" data-en="Conversion Rate"></div>
+        <div class="metric-subject" data-ko="주어: 랜딩페이지" data-en="Subject: The Landing Page"></div>
+        <div class="metric-formula" data-ko="이메일 등록 ÷ 방문자수 × 100" data-en="Signups ÷ Visitors × 100"></div>
+        <div class="metric-desc" data-ko="랜딩페이지가 방문자를 얼마나 설득하는가" data-en="How well the page persuades visitors to sign up"></div>
+        <div class="benchmark-bar">
+          <span class="bar-label">10%+</span>
+          <div class="bar-track"><div class="bar-fill" style="width:65%;background:var(--success);"></div></div>
+          <span class="bar-label" data-ko="강한 수요" data-en="Strong"></span>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-name" data-ko="CPC (클릭당 비용)" data-en="CPC (Cost Per Click)"></div>
+        <div class="metric-subject" data-ko="주어: 우리 (광고주)" data-en="Subject: Us (Advertiser)"></div>
+        <div class="metric-formula" data-ko="총 광고비 ÷ 총 클릭수" data-en="Total Spend ÷ Total Clicks"></div>
+        <div class="metric-desc" data-ko="우리가 방문자 한 명을 데려오는 데 쓴 비용" data-en="How much we pay to bring one visitor"></div>
+        <div class="benchmark-bar">
+          <span class="bar-label">$0.5-2</span>
+          <div class="bar-track"><div class="bar-fill" style="width:35%;background:var(--warning);"></div></div>
+          <span class="bar-label" data-ko="일반적" data-en="Typical"></span>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-name" data-ko="이탈률 (Bounce Rate)" data-en="Bounce Rate"></div>
+        <div class="metric-subject" data-ko="주어: 방문자" data-en="Subject: The Visitor"></div>
+        <div class="metric-formula" data-ko="바로 이탈한 수 ÷ 총 방문자수 × 100" data-en="Bounced Visitors ÷ Total Visitors × 100"></div>
+        <div class="metric-desc" data-ko="방문자가 페이지를 보자마자 흥미를 잃고 나간 비율" data-en="Visitors who left immediately without any interaction"></div>
+        <div class="benchmark-bar">
+          <span class="bar-label">&lt;40%</span>
+          <div class="bar-track"><div class="bar-fill" style="width:40%;background:var(--success);"></div></div>
+          <span class="bar-label" data-ko="양호" data-en="Good"></span>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-name" data-ko="노출수 (Impressions)" data-en="Impressions"></div>
+        <div class="metric-subject" data-ko="주어: 광고" data-en="Subject: The Ad"></div>
+        <div class="metric-formula" data-ko="광고가 화면에 표시된 총 횟수" data-en="Total times the ad was displayed"></div>
+        <div class="metric-desc" data-ko="광고가 몇 번 사람들 눈에 보여졌는가 (클릭 여부 무관)" data-en="How many times the ad was shown (regardless of clicks)"></div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-name" data-ko="체류시간 (Time on Page)" data-en="Time on Page"></div>
+        <div class="metric-subject" data-ko="주어: 방문자" data-en="Subject: The Visitor"></div>
+        <div class="metric-formula" data-ko="방문자가 페이지에 머문 평균 시간" data-en="Average time a visitor spent on the page"></div>
+        <div class="metric-desc" data-ko="방문자가 내용을 얼마나 진지하게 읽었는가" data-en="How seriously the visitor engaged with content"></div>
+        <div class="benchmark-bar">
+          <span class="bar-label">30s+</span>
+          <div class="bar-track"><div class="bar-fill" style="width:45%;background:var(--accent);"></div></div>
+          <span class="bar-label" data-ko="관심 있음" data-en="Engaged"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: FUNNEL FLOW -->
+  <div class="section">
+    <h2><span class="num">3</span> <span data-ko="퍼널 흐름" data-en="Funnel Flow"></span></h2>
+    <p data-ko="각 단계에서 병목이 어디인지 파악" data-en="Identify bottlenecks at each stage"></p>
+
+    <div class="flow-box">
+      <span data-ko="[광고 노출]" data-en="[Ad Shown]"></span>
+      <span class="arrow"> &rarr; </span>
+      <span data-ko="[광고 클릭]" data-en="[Ad Clicked]"></span>
+      <span class="arrow"> &rarr; </span>
+      <span data-ko="[랜딩페이지 도착]" data-en="[Landing Page]"></span>
+      <span class="arrow"> &rarr; </span>
+      <span data-ko="[이메일 등록]" data-en="[Email Signup]"></span>
+      <br>
+      <span class="label" data-ko="&nbsp;&nbsp;노출수&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CTR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;이탈률&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;전환율" data-en="&nbsp;&nbsp;Impressions&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CTR&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Bounce Rate&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Conv. Rate"></span>
+      <br><br>
+      <span data-ko="낮은 노출 → 키워드 검색량 자체가 적음 (시장이 작거나 키워드 오류)" data-en="Low impressions → Search volume too small (small market or wrong keywords)"></span><br>
+      <span data-ko="낮은 CTR → 광고 문구가 안 끌림 → 카피 수정" data-en="Low CTR → Ad copy not compelling → Revise copy"></span><br>
+      <span data-ko="높은 이탈률 → 광고와 페이지 내용 불일치 → 페이지 수정" data-en="High bounce → Ad/page mismatch → Revise page"></span><br>
+      <span data-ko="낮은 전환율 → 가치 제안이 약함 → 메시지 또는 아이디어 재검토" data-en="Low conversion → Weak value prop → Rethink message or idea"></span>
+    </div>
+  </div>
+
+  <!-- SECTION 4: SIMULATED RESULTS -->
+  <div class="section">
+    <h2><span class="num">4</span> <span data-ko="시뮬레이션 결과 (7일 후)" data-en="Simulated Results (After 7 Days)"></span></h2>
+    <p data-ko="가상 시나리오 기반 예상 데이터" data-en="Projected data based on a hypothetical scenario"></p>
+
+    <div class="card" style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th data-ko="지표" data-en="Metric"></th>
+            <th data-ko="주어" data-en="Subject"></th>
+            <th>A. <span data-ko="보안 스캐너" data-en="Security Scanner"></span></th>
+            <th>B. <span data-ko="프로덕트 스쿨" data-en="Product School"></span></th>
+            <th>C. <span data-ko="스터디 오케스트레이터" data-en="Study Orchestrator"></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-ko="비용" data-en="Spend"></td>
+            <td data-ko="우리" data-en="Us"></td>
+            <td>$100</td><td>$100</td><td>$100</td>
+          </tr>
+          <tr>
+            <td data-ko="노출수" data-en="Impressions"></td>
+            <td data-ko="광고" data-en="Ad"></td>
+            <td>2,500</td><td>3,000</td><td>4,000</td>
+          </tr>
+          <tr>
+            <td data-ko="클릭수" data-en="Clicks"></td>
+            <td data-ko="광고" data-en="Ad"></td>
+            <td>80</td><td>110</td><td>95</td>
+          </tr>
+          <tr>
+            <td><strong>CTR</strong></td>
+            <td data-ko="광고" data-en="Ad"></td>
+            <td>3.2%</td><td><strong>3.7%</strong></td><td>2.4%</td>
+          </tr>
+          <tr>
+            <td data-ko="이메일 등록" data-en="Signups"></td>
+            <td data-ko="랜딩페이지" data-en="Page"></td>
+            <td>3</td><td><strong>14</strong></td><td>5</td>
+          </tr>
+          <tr>
+            <td><strong data-ko="전환율" data-en="Conv. Rate"></strong></td>
+            <td data-ko="랜딩페이지" data-en="Page"></td>
+            <td>3.8%</td><td><strong>12.7%</strong></td><td>5.3%</td>
+          </tr>
+          <tr>
+            <td><strong>CPC</strong></td>
+            <td data-ko="우리" data-en="Us"></td>
+            <td>$1.25</td><td><strong>$0.91</strong></td><td>$1.05</td>
+          </tr>
+          <tr>
+            <td data-ko="이탈률" data-en="Bounce Rate"></td>
+            <td data-ko="방문자" data-en="Visitor"></td>
+            <td>68%</td><td><strong>42%</strong></td><td>55%</td>
+          </tr>
+          <tr>
+            <td data-ko="체류시간" data-en="Time on Page"></td>
+            <td data-ko="방문자" data-en="Visitor"></td>
+            <td>12s</td><td><strong>45s</strong></td><td>28s</td>
+          </tr>
+          <tr>
+            <td data-ko="등록당 비용" data-en="Cost/Signup"></td>
+            <td data-ko="우리" data-en="Us"></td>
+            <td>$33.3</td><td><strong>$7.1</strong></td><td>$20.0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 5: VERDICT -->
+  <div class="section">
+    <h2><span class="num">5</span> <span data-ko="판정 기준 및 결과" data-en="Verdict Criteria & Results"></span></h2>
+    <p data-ko="전환율 기반 1차 판정 + 보조 지표 확인" data-en="Primary filter by conversion rate + secondary metrics validation"></p>
+
+    <div class="card">
+      <h3 data-ko="1차 필터: 전환율" data-en="Primary Filter: Conversion Rate"></h3>
+      <table>
+        <thead>
+          <tr>
+            <th data-ko="전환율" data-en="Conv. Rate"></th>
+            <th data-ko="판정" data-en="Verdict"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>10%+</strong></td>
+            <td><span class="tag tag-win" data-ko="위너 후보" data-en="Winner Candidate"></span></td>
+          </tr>
+          <tr>
+            <td>5 ~ 10%</td>
+            <td><span class="tag tag-hold" data-ko="가능성 있음, 개선 필요" data-en="Potential, needs improvement"></span></td>
+          </tr>
+          <tr>
+            <td>&lt; 5%</td>
+            <td><span class="tag tag-fail" data-ko="탈락" data-en="Eliminated"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="verdict-row">
+      <div class="verdict-card fail">
+        <div class="verdict-label" data-ko="탈락" data-en="ELIMINATED"></div>
+        <div class="verdict-value">3.8%</div>
+        <div class="verdict-name">A. <span data-ko="보안 스캐너" data-en="Security Scanner"></span></div>
+      </div>
+      <div class="verdict-card win">
+        <div class="verdict-label" data-ko="위너" data-en="WINNER"></div>
+        <div class="verdict-value">12.7%</div>
+        <div class="verdict-name">B. <span data-ko="프로덕트 스쿨" data-en="Product School"></span></div>
+      </div>
+      <div class="verdict-card hold">
+        <div class="verdict-label" data-ko="보류" data-en="ON HOLD"></div>
+        <div class="verdict-value">5.3%</div>
+        <div class="verdict-name">C. <span data-ko="스터디 오케스트레이터" data-en="Study Orchestrator"></span></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h3 data-ko="2차 필터: 보조 지표 (B 검증)" data-en="Secondary Filter: Supporting Metrics (Validating B)"></h3>
+      <table>
+        <thead>
+          <tr>
+            <th data-ko="지표" data-en="Metric"></th>
+            <th data-ko="주어" data-en="Subject"></th>
+            <th data-ko="기준" data-en="Benchmark"></th>
+            <th data-ko="B 결과" data-en="B's Result"></th>
+            <th data-ko="판정" data-en="Pass?"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>CTR</td><td data-ko="광고" data-en="Ad"></td><td>3%+</td><td>3.7%</td><td><span class="tag tag-win">Pass</span></td></tr>
+          <tr><td data-ko="이탈률" data-en="Bounce"></td><td data-ko="방문자" data-en="Visitor"></td><td>&lt;50%</td><td>42%</td><td><span class="tag tag-win">Pass</span></td></tr>
+          <tr><td data-ko="체류시간" data-en="Time"></td><td data-ko="방문자" data-en="Visitor"></td><td>30s+</td><td>45s</td><td><span class="tag tag-win">Pass</span></td></tr>
+          <tr><td>CPC</td><td data-ko="우리" data-en="Us"></td><td>&lt;$1.50</td><td>$0.91</td><td><span class="tag tag-win">Pass</span></td></tr>
+          <tr><td data-ko="등록당 비용" data-en="Cost/Signup"></td><td data-ko="우리" data-en="Us"></td><td>&lt;$15</td><td>$7.1</td><td><span class="tag tag-win">Pass</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 6: NEXT STEPS -->
+  <div class="section">
+    <h2><span class="num">6</span> <span data-ko="다음 단계" data-en="Next Steps"></span></h2>
+    <p data-ko="위너 확정 후 지불 의향 검증" data-en="After confirming the winner, validate willingness to pay"></p>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th data-ko="아이디어" data-en="Idea"></th>
+            <th data-ko="판정" data-en="Verdict"></th>
+            <th data-ko="다음 액션" data-en="Next Action"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>B. <span data-ko="프로덕트 스쿨" data-en="Product School"></span></td>
+            <td><span class="tag tag-win" data-ko="위너" data-en="Winner"></span></td>
+            <td data-ko="2차 테스트: CTA를 '$10 사전결제'로 변경 → 유료 전환 의향 검증" data-en="Phase 2: Change CTA to '$10 pre-order' → Validate willingness to pay"></td>
+          </tr>
+          <tr>
+            <td>C. <span data-ko="스터디 오케스트레이터" data-en="Study Orchestrator"></span></td>
+            <td><span class="tag tag-hold" data-ko="보류" data-en="Hold"></span></td>
+            <td data-ko="랜딩페이지 메시지 수정 후 $50 추가 테스트" data-en="Revise landing page message, retest with $50"></td>
+          </tr>
+          <tr>
+            <td>A. <span data-ko="보안 스캐너" data-en="Security Scanner"></span></td>
+            <td><span class="tag tag-fail" data-ko="탈락" data-en="Cut"></span></td>
+            <td data-ko="타겟 또는 메시지 근본 재검토 필요" data-en="Fundamental rethink of target or messaging needed"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note" data-ko="2차 검증: 유료 전환 CTA에서 전환율 3% 이상이면 진짜 돈 낼 의향이 있는 수요. 1% 미만이면 무료 모델이나 가격 재검토 필요." data-en="Phase 2 validation: If conversion rate exceeds 3% on a paid CTA, there's real willingness to pay. Below 1% means reconsider pricing or go freemium."></div>
+  </div>
+
+  <!-- SECTION 7: INDUSTRY BENCHMARKS -->
+  <div class="section">
+    <h2><span class="num">7</span> <span data-ko="업계 평균 벤치마크" data-en="Industry Benchmarks"></span></h2>
+    <p data-ko="우리 기준선의 근거" data-en="Basis for our threshold decisions"></p>
+
+    <div class="card" style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th data-ko="페이지 유형" data-en="Page Type"></th>
+            <th data-ko="평균 전환율" data-en="Avg Conv. Rate"></th>
+            <th data-ko="잘하면" data-en="Good"></th>
+            <th data-ko="출처" data-en="Source"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td data-ko="랜딩페이지 전체 평균" data-en="Landing Page Average"></td><td>2 ~ 5%</td><td>10%+</td><td>Unbounce</td></tr>
+          <tr><td data-ko="SaaS / 테크 제품" data-en="SaaS / Tech Products"></td><td>3 ~ 5%</td><td>8 ~ 12%</td><td>WordStream</td></tr>
+          <tr><td data-ko="Waitlist / 사전등록" data-en="Waitlist / Pre-signup"></td><td>5 ~ 15%</td><td>20%+</td><td data-ko="스타트업 벤치마크" data-en="Startup Benchmarks"></td></tr>
+          <tr><td data-ko="이메일 뉴스레터 가입" data-en="Email Newsletter Signup"></td><td>1 ~ 3%</td><td>5%+</td><td>Mailchimp</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p data-ko="Seville Team · 아이디어 검증 프레임워크 · 2026" data-en="Seville Team · Idea Validation Framework · 2026"></p>
+  </div>
+</div>
+
+<script>
+  let lang = 'ko';
+  let theme = 'light';
+
+  function toggleLang() {
+    lang = lang === 'ko' ? 'en' : 'ko';
+    document.querySelectorAll('[data-ko]').forEach(el => {
+      el.innerHTML = el.getAttribute('data-' + lang);
+    });
+    document.getElementById('langBtn').textContent = lang === 'ko' ? 'EN' : 'KO';
+    document.documentElement.lang = lang;
+  }
+
+  function toggleTheme() {
+    theme = theme === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    document.getElementById('themeBtn').textContent = theme === 'light' ? 'Dark' : 'Light';
+  }
+
+  // init
+  document.querySelectorAll('[data-ko]').forEach(el => {
+    el.innerHTML = el.getAttribute('data-ko');
+  });
+</script>
+
+</body>
+</html>
